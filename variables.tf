@@ -57,11 +57,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.appsync_functions : (
+        v.function_version == null || (contains([for v in ["2018-05-29"] : lower(v)], lower(v.function_version)))
+      )
+    ])
+    error_message = "must be one of: \"2018-05-29\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.appsync_functions : (
         v.max_batch_size == null || (v.max_batch_size >= 0 && v.max_batch_size <= 2000)
       )
     ])
     error_message = "must be between 0 and 2000"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
